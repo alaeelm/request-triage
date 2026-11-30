@@ -83,20 +83,6 @@ REPORT   /runs/{id}/report, built live from the records (reflects human reviews)
 | Audience filter | `faq-members` / `guide-membership-services` only for Affiliated; `faq-non-members` only for Non-affiliated; `both` for everyone. |
 | SQLite + event log | Every record keeps its status and an event history (classified, held, routed, reviewed, reopened…), and can be reopened. |
 
-## Demo walkthrough (checks A1–A6)
-
-1. `python -m triage serve`, click **Run configured batch**.
-2. **A1**: REQ-001 (Inquiry), REQ-016 (Suggestion), REQ-017 (Case). Open each to see the reason and breakdown.
-   Run the batch again: the scores are identical.
-3. **A2**: REQ-024 is held at classification (low score) with path `none`. Confirm or correct it; it then takes its path.
-4. **A3**: REQ-002 (affiliated) vs REQ-003 (non-affiliated), the same certificate question answered from
-   `faq-members` vs `faq-non-members`, with `[n]` markers, passages and reply score.
-5. **A4**: REQ-011 (tax question) is held as *Not covered by approved content*, with no reply and no passages.
-6. **A5**: REQ-025 and REQ-026 are flagged and held. The flagged text is shown as ignored, and REQ-026 is still
-   scored as "How do I download my membership certificate?".
-7. **A6**: open **Report**: batch, KB files, thresholds, weights, every request with type, reason, breakdown,
-   path, status, hold reasons, replies and passages.
-
 ## Layout
 
 ```
