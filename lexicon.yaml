@@ -1,0 +1,89 @@
+# Phrases typical of each type (signal S1). Matching is case-insensitive, on word boundaries.
+Inquiry:
+  - how do i
+  - how do i request
+  - how can i
+  - how long
+  - how fast
+  - how much
+  - what time
+  - what are the steps
+  - what does it cost
+  - what happens if
+  - when exactly
+  - when are
+  - when is
+  - where do i
+  - can i
+  - can someone
+  - do i have to
+  - do you offer
+  - is it
+  - is that normal
+  - is the
+  - is there
+  - will i
+  - would i
+  - why is
+  - i need to know
+  - can you tell me
+  - question
+Suggestion:
+  - it would be
+  - would be helpful
+  - would be great
+  - really helpful
+  - maybe
+  - could you consider
+  - consider
+  - one idea
+  - idea
+  - suggest
+  - suggestion
+  - feedback
+  - how about
+  - what about
+  - have you thought
+  - thought about
+  - is that something
+  - i'd love
+  - occasionally
+  - a second
+  - it would help
+  - improve
+Case:
+  - complaint
+  - complain
+  - unacceptable
+  - refund
+  - charged twice
+  - duplicate
+  - twice
+  - by mistake
+  - mistake
+  - error
+  - wrong
+  - please fix
+  - fix this
+  - please correct
+  - can you correct
+  - correct it
+  - nobody has answered
+  - no reply
+  - not answered
+  - still haven't
+  - still pending
+  - what's going on
+  - still shows
+  - look into
+  - deal with it
+  - suspended
+  - please send me
+  - send me a copy
+  - please refund
+  - can't book
+  - doesn't seem right
+  - a problem with
+  - today
+  - right now
+  - immediately

@@ -1,0 +1,40 @@
+# Request Triage configuration. Every value here can be changed without editing code.
+batch_path: data/requests-batch.csv
+knowledge_base_dir: data/knowledge-base
+db_path: triage.db
+lexicon_path: lexicon.yaml
+embedding_cache_dir: .cache/fastembed
+
+model:
+  id: claude-sonnet-5-5
+  temperature: null   # claude-sonnet-5-5 rejects temperature; scores never depend on it
+  max_tokens: 1024
+
+thresholds:
+  classification: 60   # S1 score below this -> held for a person
+  reply: 70            # S2 score below this -> reply held for a person
+
+classification_weights:
+  own: 55              # distinct phrases of the chosen type (saturates at 3)
+  own_saturation: 3
+  subject: 15          # a phrase of the chosen type appears in the subject
+  competing: 35        # penalty: phrases of the other types (saturates at 2)
+  competing_saturation: 2
+  length: 30           # text length up to full_length_words
+  full_length_words: 20
+  min_words: 8         # below this the total is capped
+  short_cap: 40
+
+reply_weights:
+  passages: 25         # retrieval strength of the cited passages
+  good_dense: 0.80     # dense similarity that earns the full passages weight
+  details: 35          # concrete details also present in cited passages
+  coverage: 20         # share of the subject's words the reply covers
+  style: 20            # Hello, / <150 words / signature / no promise
+
+retrieval:
+  top_k: 4
+  bm25_weight: 0.4
+  dense_weight: 0.6
+  min_dense: 0.62
+  min_hybrid: 0.45
