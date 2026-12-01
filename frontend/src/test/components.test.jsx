@@ -68,3 +68,22 @@ describe("api errors", () => {
     await expect(api.record("x")).rejects.toThrow("Input should be a valid integer");
   });
 });
+
+import userEventFlow from "@testing-library/user-event";
+import { TriageFlow } from "../components/Charts.jsx";
+describe("TriageFlow", () => {
+  const recs = [
+    { type: "Inquiry", status: "ready_to_send" }, { type: "Inquiry", status: "held_reply" },
+    { type: "Case", status: "handed_off" }, { type: null, status: "held_classification" },
+  ];
+  it("draws one node per type and outcome, one ribbon per pair, and reports picks", async () => {
+    const picks = [];
+    const { container } = render(<TriageFlow records={recs} onPick={(p) => picks.push(p)} />);
+    expect(container.querySelectorAll("path")).toHaveLength(4);
+    expect(screen.getByRole("button", { name: /^Inquiry: 2 of 4/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Unclassified: 1 of 4$/ })).toBeInTheDocument();
+    await userEventFlow.click(screen.getByRole("button", { name: /^Handed off: 1 of 4/ }));
+    await userEventFlow.click(screen.getByRole("button", { name: /^Unclassified/ }));
+    expect(picks).toEqual([{ status: "handed_off" }]);
+  });
+});

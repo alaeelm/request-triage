@@ -28,14 +28,14 @@ export default function RunsPage() {
       <div className="page-head">
         <div>
           <h1>Runs</h1>
-          <div className="sub muted">Qualify a batch of requests, answer from approved content, hold the rest for a person.</div>
+          <div className="sub muted" style={{ maxWidth: "62ch" }}>Sort a batch of member requests, answer what the approved content covers, and hold the rest for a person.</div>
         </div>
       </div>
 
       <section className="card card-pad" style={{ marginBottom: 16 }}>
         <div className="hero-run">
           <div>
-            <h2 style={{ fontSize: 17, marginBottom: 6 }}>Run a batch</h2>
+            <h2 style={{ fontSize: 20, marginBottom: 6 }}>Run a batch</h2>
             <p className="muted" style={{ margin: "0 0 14px" }}>
               Each request is classified by <b>{cfg.data?.model || "Claude"}</b>, scored in code, routed,
               and, for Inquiries, answered from the approved content.
@@ -54,7 +54,8 @@ export default function RunsPage() {
             )}
           </div>
           <div>
-            <div className="dropzone" onClick={() => fileRef.current?.click()} role="button" tabIndex={0}>
+            <div className="dropzone" onClick={() => fileRef.current?.click()} role="button" tabIndex={0}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileRef.current?.click(); } }}>
               <Icon name="upload" size={20} />
               <div>
                 <div style={{ fontWeight: 600, color: "var(--ink)" }}>Upload a CSV</div>
@@ -81,7 +82,8 @@ export default function RunsPage() {
                   <th className="right">Ready</th><th>Thresholds</th><th>Started</th><th /></tr></thead>
                 <tbody>
                   {runs.data.map((r) => (
-                    <tr key={r.run_id} className="clickable" onClick={() => nav(`/runs/${r.run_id}`)}>
+                    <tr key={r.run_id} className="clickable" tabIndex={0} onClick={() => nav(`/runs/${r.run_id}`)}
+                      onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) nav(`/runs/${r.run_id}`); }}>
                       <td><b>#{r.run_id}</b></td>
                       <td className="mono">{r.batch_name}</td>
                       <td className="right num">{r.batch_rows}</td>
@@ -97,7 +99,7 @@ export default function RunsPage() {
                 </tbody>
               </table>
             </div>
-          ) : <div className="empty">No run yet. Run the configured batch to get started.</div>}
+          ) : <div className="empty">No runs yet. Run the configured batch to see the first one here.</div>}
       </section>
 
       {busy && (

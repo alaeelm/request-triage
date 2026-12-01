@@ -44,7 +44,7 @@ export default function ReportPage() {
         <button className="btn secondary no-print" onClick={() => window.print()}><Icon name="print" size={14} />Print</button>
       </div>
 
-      <h3>Run configuration</h3>
+      <h2 className="section-title">Run configuration</h2>
       <div className="grid kpis">
         <section className="card stat"><div className="stat-label">Batch</div><div className="mono" style={{ fontWeight: 600, fontSize: 14 }}>{r.batch.name}</div>
           <div className="stat-foot mono">{r.batch.rows} rows · sha256 {r.batch.sha256.slice(0, 12)}…</div></section>
@@ -71,12 +71,9 @@ export default function ReportPage() {
         <ChartCard className="span-6" title="Type mix"
           table={{ columns: ["Type", "Requests", "Share"], rows: Object.entries(r.summary.by_type).map(([t, v]) => [t, v, `${pct(v, total)}%`]) }}>
           <TypeMix byType={r.summary.by_type} total={total} />
-          <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", marginTop: 18, gap: 10 }}>
+          <div className="paths">
             {Object.entries(PATH_LABEL).map(([k, label]) => (
-              <div key={k} style={{ background: "var(--surface-2)", borderRadius: 10, padding: "10px 12px" }}>
-                <div className="faint" style={{ fontSize: 12 }}>{label}</div>
-                <div style={{ fontSize: 20, fontWeight: 640 }}>{r.summary.by_path[k] || 0}</div>
-              </div>
+              <div key={k}><div className="label">{label}</div><div className="value">{r.summary.by_path[k] || 0}</div></div>
             ))}
           </div>
         </ChartCard>
@@ -86,7 +83,7 @@ export default function ReportPage() {
         </ChartCard>
       </div>
 
-      <h3 style={{ marginTop: 8 }}>Requests</h3>
+      <h2 className="section-title">Requests</h2>
       <section className="card">
         {r.requests.map((q) => (
           <details key={q.record_id} className="report-req" id={q.request_id} open={q.held || undefined}>

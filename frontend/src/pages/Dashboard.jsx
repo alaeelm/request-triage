@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../lib/api.js";
 import { useFetch } from "../lib/useFetch.js";
@@ -8,7 +8,7 @@ import StatTile from "../components/StatTile.jsx";
 import ChartCard from "../components/ChartCard.jsx";
 import ScoreCell from "../components/ScoreCell.jsx";
 import { FlagChips, GroupChip, StatusChip, TypeChip } from "../components/Chips.jsx";
-import { OutcomeBars, ScoreHistogram, TypeMix } from "../components/Charts.jsx";
+import { flowLinks, OutcomeBars, ScoreHistogram, TriageFlow, TypeMix } from "../components/Charts.jsx";
 import { useRunNav } from "../components/Layout.jsx";
 
 export default function Dashboard() {
@@ -21,6 +21,13 @@ export default function Dashboard() {
   const [type, setType] = useState("all");
   const [status, setStatus] = useState("all");
   const heldOnly = params.get("held") === "1";
+  const tableRef = useRef(null);
+  const pick = ({ type: t, status: st }) => {
+    setType(t || "all"); setStatus(st || "all"); setQ("");
+    if (heldOnly) setParams({});
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    tableRef.current?.scrollIntoView?.({ behavior: still ? "auto" : "smooth", block: "start" });
+  };
 
   useEffect(() => {
     if (data) setRun({ id: data.run.run_id, held: data.held, batch: data.run.batch_name });
@@ -49,6 +56,7 @@ export default function Dashboard() {
   const replyScores = records.map((r) => r.reply_score).filter((v) => v !== null && v !== undefined);
   const flagged = records.filter((r) => r.flags && r.flags.length).length;
   const statuses = Object.keys(summary.by_status);
+  const flow = flowLinks(records);
 
   return (
     <>
@@ -68,34 +76,39 @@ export default function Dashboard() {
 
       {!heldOnly && (
         <>
-          <div className="grid kpis">
-            <StatTile label="Requests" value={total} icon="list" foot={`${summary.by_group.affiliated || 0} affiliated · ${summary.by_group["non-affiliated"] || 0} non-affiliated`} />
-            <StatTile label="Auto-confirmed" value={`${pct(routedAuto, total)}%`} icon="sparkle" tone="accent" share={pct(routedAuto, total)}
+          <ChartCard title="Triage flow" hint="Each request's type, and where it ended up. Select a type or an outcome to list those requests."
+            table={{ columns: ["Type", ...flow.statuses.map((s) => STATUS[s]?.label || s)],
+              rows: flow.types.map((t) => [t === "unclassified" ? "Unclassified" : t,
+                ...flow.statuses.map((s) => flow.links.find((l) => l.type === t && l.status === s)?.count || 0)]) }}
+            className="flow-card">
+            <TriageFlow records={records} onPick={pick} />
+          </ChartCard>
+
+          <section className="card tally" aria-label="Run totals">
+            <StatTile label="Requests" value={total} foot={`${summary.by_group.affiliated || 0} affiliated, ${summary.by_group["non-affiliated"] || 0} non-affiliated`} />
+            <StatTile label="Auto-confirmed" value={`${pct(routedAuto, total)}%`} share={pct(routedAuto, total)}
               foot={`${routedAuto} of ${total} passed the classification threshold`} />
-            <StatTile label="Held for review" value={data.held} icon="alert" tone="warning"
-              foot={`${n("held_classification")} type · ${n("held_reply")} reply · ${n("held_not_covered")} not covered`} />
-            <StatTile label="Replies ready" value={ready} icon="check" tone="good" share={pct(ready, inquiries.length)}
+            <StatTile label="Held for review" value={data.held} tone={data.held ? "warning" : "neutral"}
+              foot={`${n("held_classification")} type, ${n("held_reply")} reply, ${n("held_not_covered")} not covered`} />
+            <StatTile label="Replies ready" value={ready} share={pct(ready, inquiries.length)}
               foot={`${ready} of ${inquiries.length} Inquiries on the reply path`} />
-            <StatTile label="Handed off · queued" value={`${n("handed_off")} · ${n("queued_for_staff")}`} icon="arrow"
-              foot="Cases to Case Handling · Suggestions to staff" />
-            <StatTile label="Flagged" value={flagged} icon="shield" tone={flagged ? "warning" : "neutral"}
+            <StatTile label="Handed off / queued" value={`${n("handed_off")} / ${n("queued_for_staff")}`}
+              foot="Cases to Case Handling, Suggestions to staff" />
+            <StatTile label="Flagged" value={flagged} tone={flagged ? "warning" : "neutral"}
               foot="Text instructing the system, ignored and held" />
-          </div>
+          </section>
 
           <div className="grid charts">
             <ChartCard className="span-7" title="Type mix" hint="Proposed by the model, confirmed by score or by a person"
               table={{ columns: ["Type", "Requests", "Share"], rows: [...TYPES, "unclassified"].filter((t) => summary.by_type[t]).map((t) => [t, summary.by_type[t], `${pct(summary.by_type[t], total)}%`]) }}>
               <TypeMix byType={summary.by_type} total={total} />
-              <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", marginTop: 18, gap: 10 }}>
+              <div className="paths">
                 {Object.entries(PATH_LABEL).filter(([k]) => k !== "none").map(([k, label]) => (
-                  <div key={k} style={{ background: "var(--surface-2)", borderRadius: 10, padding: "10px 12px" }}>
-                    <div className="faint" style={{ fontSize: 12 }}>{label}</div>
-                    <div style={{ fontSize: 20, fontWeight: 640 }}>{summary.by_path[k] || 0}</div>
-                  </div>
+                  <div key={k}><div className="label">{label}</div><div className="value">{summary.by_path[k] || 0}</div></div>
                 ))}
               </div>
               <div style={{ marginTop: 16 }}>
-                <div className="faint" style={{ fontSize: 12, marginBottom: 6 }}>How each type was confirmed</div>
+                <div className="faint" style={{ fontSize: 12.5, marginBottom: 6 }}>How each type was confirmed</div>
                 <div className="legend">
                   {[["model", "Auto-confirmed by score"], ["human_confirmed", "Confirmed by a person"], ["human_corrected", "Corrected by a person"], [null, "Waiting for a person"]].map(([k, label]) => (
                     <span key={label}>{label}<b>{records.filter((r) => (r.type_source || null) === k && (k !== null || r.status !== "closed_rejected")).length}</b></span>
@@ -119,9 +132,9 @@ export default function Dashboard() {
         </>
       )}
 
-      <section className="card">
+      <section className="card" ref={tableRef} style={{ scrollMarginTop: 16 }}>
         <div className="toolbar">
-          <input className="input grow" placeholder="Search id, subject or text…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
+          <input className="input grow" placeholder="Search by ID, subject or text" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
           <select className="select" value={type} onChange={(e) => setType(e.target.value)} aria-label="Type filter">
             <option value="all">All types</option>{TYPES.map((t) => <option key={t}>{t}</option>)}
           </select>
@@ -140,7 +153,8 @@ export default function Dashboard() {
             <thead><tr><th>Request</th><th>Subject</th><th>Type</th><th>Classification</th><th>Path</th><th>Reply</th><th>Status</th></tr></thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.record_id} className="clickable" onClick={() => nav(`/records/${r.record_id}`)}>
+                <tr key={r.record_id} className="clickable" tabIndex={0} onClick={() => nav(`/records/${r.record_id}`)}
+                  onKeyDown={(e) => { if (e.key === "Enter") nav(`/records/${r.record_id}`); }}>
                   <td><div className="mono" style={{ fontWeight: 600 }}>{r.request_id}</div><GroupChip group={r.group} /></td>
                   <td style={{ maxWidth: 300 }}>
                     <div style={{ fontWeight: 560 }}>{r.subject}</div>
